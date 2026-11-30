@@ -16,6 +16,8 @@ Projeto desenvolvido na disciplina de Projeto de Extensão.
 | [tomagoshi_3D_layout](tomagoshi_3D_layout) | Modelos 3D do corpo, tampa e acessórios. |
 | [pics](pics) | Fotos e vídeos do circuito, da montagem e das versões físicas. |
 
+A [apresentação web em React](web) reúne as fotografias, os vídeos e os detalhes do projeto em uma página responsiva. Consulte o [guia da página](web/README.md) para executá-la localmente.
+
 As fotos identificadas como **v5** mostram uma revisão física do robô. O sketch atual continua identificado como **v3**; o número da foto e o número do firmware se referem a aspectos diferentes do projeto.
 
 ## O que a v3 faz
