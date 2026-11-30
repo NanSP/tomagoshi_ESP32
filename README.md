@@ -1,108 +1,93 @@
 # Tomagoshi ESP32
 
-Projeto de um tamagotchi em estilo retrô para placas ESP32, com display ST7735 de 128x160 pixels, botões físicos, buzzer e persistência em EEPROM. O repositório reúne o firmware, os arquivos de montagem 3D e materiais visuais para documentação.
+Robô de mesa inspirado em um tamagotchi, feito com ESP32, display TFT ST7735, dois botões e buzzer. O mascote mostra expressões e barras de energia, felicidade e saciedade; o usuário pode alimentá-lo, colocá-lo para dormir, curá-lo e jogar. O repositório reúne o firmware, modelos para impressão 3D, fotos e vídeos do protótipo.
 
-O trabalho é parte do componente de avaliação da disciplina de Projeto de Extensão 
+Projeto desenvolvido na disciplina de Projeto de Extensão.
 
-## O que existe neste projeto
+![Protótipos recentes do Tomagoshi](pics/tomagoshi_v5.jpg)
 
-- Firmware para ESP32 em Arduino/ESP-IDF style com lógica de estados do mascote.
-- Interface simples no display com barras de status para energia, felicidade e fome.
-- Estados visuais do personagem, incluindo faces de felicidade, tristeza, sono e doença.
-- Mini-jogo de corrida/jumping com persistência do melhor score.
-- Arquivos 3D para montagem do corpo/partes do robô e mídia de referência para o protótipo.
+## Versões e arquivos
 
-## Estrutura do repositório
+| Arquivo | Conteúdo |
+| --- | --- |
+| [v3_tomagoshi.ino](v1_tomagoshi_code/v3_tomagoshi/v3_tomagoshi.ino) | Firmware mais recente deste repositório, com os jogos Pulo, Nave e Carro. Use este sketch para compilar a versão atual. |
+| [v2_tomagoshi.ino](v1_tomagoshi_code/v2_tomagoshi/v2_tomagoshi.ino) | Versão anterior do firmware. |
+| [v1_tomagoshi.ino](v1_tomagoshi_code/v1_tomagoshi/v1_tomagoshi.ino) | Primeira versão do firmware. |
+| [tomagoshi_3D_layout](tomagoshi_3D_layout) | Modelos 3D do corpo, tampa e acessórios. |
+| [pics](pics) | Fotos e vídeos do circuito, da montagem e das versões físicas. |
 
-- [v1_tomagoshi_code/v1_tomagoshi.ino](v1_tomagoshi_code/v1_tomagoshi.ino): firmware principal do projeto.
-- [tomagoshi_3D_layout](tomagoshi_3D_layout): modelos 3D em formato .3mf.
-- [pics](pics): fotos e vídeos de montagem, circuito e testes.
+As fotos identificadas como **v5** mostram uma revisão física do robô. O sketch atual continua identificado como **v3**; o número da foto e o número do firmware se referem a aspectos diferentes do projeto.
 
-## Funcionalidades implementadas
+## O que a v3 faz
 
-- Exibição do personagem no display ST7735.
-- Controle de três atributos principais:
-  - energia
-  - felicidade
-  - fome
-- Salvamento automático de estado na EEPROM.
-- Relógio interno simples exibido na tela.
-- Menu interativo com ações de navegação e seleção.
-- Mini-jogo com obstáculos e pontuação.
-- Feedback sonoro via buzzer.
+- Exibe o mascote com animações simples dos olhos e expressões de sono, tristeza, doença e alegria.
+- Mostra energia (**EN**), felicidade (**FE**) e saciedade (**SA**). Os atributos diminuem com o tempo enquanto o robô está acordado.
+- Oferece as ações **Alimentar**, **Jogar**, **Dormir/Acordar** e **Curar**.
+- Recupera 2 pontos de energia a cada 5 segundos enquanto o robô dorme, até o limite de 100.
+- Permite ajustar manualmente o relógio exibido na tela inicial. Antes do ajuste, a tela mostra `--:--`.
+- Inclui três jogos com pontuação e recordes separados: **Pulo**, **Nave** e **Carro**. Iniciar um jogo custa 5 pontos de energia.
+- Salva os atributos e os recordes na EEPROM. O estado também é salvo periodicamente.
+- Usa o buzzer para dar retorno às ações e aos jogos.
 
-## Requisitos de hardware
+O relógio é ajustado pelos botões e avança enquanto o ESP32 está ligado. Após desligar totalmente a alimentação, é necessário ajustar a hora novamente. O firmware não faz sincronização por Wi-Fi.
 
-Componentes recomendados:
+## Controles
 
-- Placa ESP32 (pode ser um módulo DevKitC ou similar).
-- Display TFT ST7735 de 128x160.
-- 2 botões push-button (navegação e seleção).
-- Buzzer ativo ou passivo.
-- Fonte de alimentação adequada para a placa e o display.
-- Fios de conexão e protoboard ou PCB para montagem.
+| Tela | NAV | SEL |
+| --- | --- | --- |
+| Tela inicial | Soltar após um toque abre o menu | Pressionar abre o ajuste do relógio |
+| Menu e escolha de jogo | Toque curto avança; segurar volta | Seleciona a opção |
+| Ajuste do relógio | Toque curto soma 1; segurar soma 5 à hora ou aos minutos | Toque curto passa de hora para minutos e depois confirma; segurar cancela |
+| Pulo | Pressionar faz o personagem pular | Pressionar pausa |
+| Nave e Carro | Manter pressionado move para a esquerda | Manter pressionado move para a direita |
+| Nave e Carro | Manter **NAV e SEL juntos** por cerca de 250 ms pausa o jogo | — |
+| Pausa | Toque curto sai para o mascote | Pressionar continua |
+| Fim de jogo | Toque curto volta ao mascote | Pressionar inicia outra partida |
 
-## Mapa de pinos utilizado no firmware
+Na **Nave**, os disparos são automáticos. No **Carro**, desvie dos obstáculos e colete moedas para aumentar a pontuação.
 
-O código atual usa os seguintes pinos:
+## Hardware e dependências
 
-- `TFT_CS`: 5
-- `TFT_DC`: 2
-- `TFT_RST`: 4
-- `pinoBotaoNavegar`: 15 (entrada com `INPUT_PULLUP`)
-- `pinoBotaoSelect`: 33 (entrada com `INPUT_PULLUP`)
-- `pinoBuzzer`: 32 (saída)
-- `Display`: confira nas fotos no repositorio
+A v3 usa uma placa ESP32, um display TFT ST7735 de 128 × 160 pixels (girado em software para 160 × 128), dois botões conectados com `INPUT_PULLUP` e um buzzer. Consulte o [mapa do circuito](pics/tomagoshi_circuit_map_display.jpg) e as fotos de montagem antes de ligar os componentes.
 
-> Ajuste o mapeamento se o seu hardware usar outro layout de conexão.
+| Sinal no sketch | GPIO |
+| --- | ---: |
+| `TFT_CS` | 5 |
+| `TFT_DC` | 2 |
+| `TFT_RST` | 4 |
+| Botão NAV | 15 |
+| Botão SEL | 33 |
+| Buzzer | 32 |
 
-## Dependências de software
+Para compilar no Arduino IDE, instale o pacote de placas **ESP32** e as bibliotecas **Adafruit GFX Library** e **Adafruit ST7735 and ST7789 Library**. O sketch também usa `SPI`, `Wire` e `EEPROM` fornecidas pelo ambiente ESP32.
 
-Instale estas bibliotecas antes de compilar:
+1. Abra [v3_tomagoshi.ino](v1_tomagoshi_code/v3_tomagoshi/v3_tomagoshi.ino) no Arduino IDE.
+2. Selecione a placa ESP32 e a porta serial correspondentes ao seu hardware.
+3. Compile e envie o sketch para a placa.
+4. Confira as conexões do display, dos botões e do buzzer com o mapa do circuito.
 
-- Adafruit_GFX
-- Adafruit_ST7735
-- EEPROM (já disponível em grande parte das placas ESP32)
+## Modelos 3D
 
-Você pode instalar as bibliotecas pelo gerenciador de bibliotecas do Arduino IDE ou via PlatformIO.
+Os arquivos para impressão estão em [tomagoshi_3D_layout](tomagoshi_3D_layout):
 
-## Como compilar e enviar para a placa
+- [Corpo v5 em STL](tomagoshi_3D_layout/Tomagoshi_Body_v5.stl) e [tampa v3 em STL](tomagoshi_3D_layout/Tomagoshi_cover_v3.stl).
+- [Corpo v3 em 3MF](tomagoshi_3D_layout/v3.tomagoshiRobotBody.3mf) e [acessórios v3 em 3MF](tomagoshi_3D_layout/v3.tomagoshiRobotAssets.3mf).
+- [Acessórios v1 em STL](tomagoshi_3D_layout/Assets_v1.stl).
 
-1. Abra [v1_tomagoshi_code/v1_tomagoshi.ino](v1_tomagoshi_code/v1_tomagoshi.ino) no Arduino IDE ou PlatformIO.
-2. Selecione a placa ESP32 correta e a porta serial correspondente.
-3. Verifique se as bibliotecas listadas acima estão instaladas.
-4. Compile o projeto.
-5. Faça o upload para a ESP32.
-6. Conecte o display, os botões e o buzzer conforme o mapa de pinos.
+## Fotos e vídeos
 
-## Comportamento esperado
+### Protótipos recentes
 
-Ao ligar a placa, o firmware inicia o mascote e exibe o estado atual. O usuário pode interagir com o menu e com as ações do tamagotchi. O sistema também salva dados na EEPROM para preservar o estado entre reinicializações.
+![Versões físicas recentes do Tomagoshi](pics/tomagoshi_v5_2.jpg)
 
-## Arquivos 3D e impressão
+- [Foto dos protótipos recentes](pics/tomagoshi_v5.jpg) e [outra vista dos protótipos](pics/tomagoshi_v5_2.jpg).
+- [Comparação de carcaças](pics/tomagoshi_versions.jpg).
+- [Suportes de pilhas usados no desenvolvimento](pics/tomagoshi_batteries.jpg).
+- Vídeos recentes de funcionalidades: [parte 1](pics/tomagoshi_v5_funcs.mp4), [parte 2](pics/tomagoshi_v5_funcs2.mp4) e [parte 3](pics/tomagoshi_v5_funcs3.mp4).
 
-A pasta [tomagoshi_3D_layout](tomagoshi_3D_layout) contém os modelos 3D em formato .3mf:
+### Montagem e registros anteriores
 
-- [tomagoshi_3D_layout/v3.tomagoshiRobotAssets.3mf](tomagoshi_3D_layout/v3.tomagoshiRobotAssets.3mf)
-- [tomagoshi_3D_layout/v3.tomagoshiRobotBody.3mf](tomagoshi_3D_layout/v3.tomagoshiRobotBody.3mf)
-
-Ajuste as configurações de impressão conforme a sua impressora e os materiais usados.
-
-## Mídia e referências visuais
-
-Os arquivos em [pics](pics) servem como referência de montagem, conexão e teste:
-
-- [pics/tomagoshi_circuit_map_display.jpg](pics/tomagoshi_circuit_map_display.jpg): mapa do circuito/display.
-- [pics/tomagoshi_circuit.mp4](pics/tomagoshi_circuit.mp4): vídeo do circuito.
-- [pics/tomagoshi_test.mp4](pics/tomagoshi_test.mp4): vídeo de teste do firmware.
-- [pics/tomagoshi_V3.mp4](pics/tomagoshi_V3.mp4): vídeo do modelo V3 e montagem 3D.
-- https://www.canva.com/design/DAHOcaQGx0w/KYEWCjvO_eI0vH9hz0ybug/view?utm_content=DAHOcaQGx0w&utm_campaign=designshare&utm_medium=link&utm_source=viewer
-
-## Próximos passos sugeridos
-
-- Modificar alimentação do protótipo, para uma alimentação pro pilhas AA (CONCLUIDO)
-- Adicionar novos jogos(corrida, nave espacial(CONCLUIDO))
-- Customização 3D(acessorios, chapeus)
-- Confeccionar mais protótipos
-- Novo corpo capaz de abrigar as baterias (CONCLUIDO)
-- Produção de novos robôs 
+- [Mapa do display e das conexões](pics/tomagoshi_circuit_map_display.jpg) e [vídeo do circuito](pics/tomagoshi_circuit.mp4).
+- [Foto do corpo v4](pics/tomagoshi_body_v4.jpg), [imagem da revisão v5](pics/v5.png) e [vídeo do modelo v3](pics/tomagoshi_V3.mp4).
+- [Vídeo de teste anterior](pics/tomagoshi_test.mp4) e [outro registro em vídeo](pics/VID-20260616-WA0018.mp4).
+- [Apresentação do projeto no Canva](https://www.canva.com/design/DAHOcaQGx0w/KYEWCjvO_eI0vH9hz0ybug/view?utm_content=DAHOcaQGx0w&utm_campaign=designshare&utm_medium=link&utm_source=viewer).
