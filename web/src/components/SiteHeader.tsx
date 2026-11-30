@@ -13,6 +13,9 @@ export function SiteHeader() {
           <a href="#projeto">Projeto</a>
           <a href="#galeria">Galeria</a>
           <a href="#bastidores">Bastidores</a>
+          <a className="site-nav__code" href={project.repository} target="_blank" rel="noopener noreferrer">
+            Código<span className="visually-hidden"> no GitHub, abre em nova aba</span>
+          </a>
         </nav>
         <div className="site-header__actions">
           <ThemeToggle />
