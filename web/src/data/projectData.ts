@@ -10,7 +10,7 @@ export const project = {
   name: 'Tomagoshi ESP32',
   repository: 'https://github.com/NanSP/tomagoshi_ESP32',
   firmware: 'https://github.com/NanSP/tomagoshi_ESP32/blob/main/v1_tomagoshi_code/v3_tomagoshi/v3_tomagoshi.ino',
-  heroImage: '/images/tomagoshi_v5.jpg',
+  heroImage: '/images/tomagoshi_v5.png',
   heroAlt: 'Dois protótipos do Tomagoshi, um vermelho e outro escuro, com olhos iluminados no display',
 };
 
